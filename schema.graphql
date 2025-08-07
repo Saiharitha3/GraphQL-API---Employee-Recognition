@@ -1,0 +1,523 @@
+# Employee Recognition System GraphQL Schema
+
+scalar DateTime
+scalar JSON
+
+enum RecognitionVisibility {
+  PUBLIC
+  PRIVATE
+  ANONYMOUS
+}
+
+enum UserRole {
+  EMPLOYEE
+  MANAGER
+  HR
+  ADMIN
+}
+
+enum RecognitionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+type User {
+  id: ID!
+  email: String!
+  name: String!
+  role: UserRole!
+  team: String
+  department: String
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  
+  # Recognition stats
+  recognitionsReceivedCount: Int!
+  recognitionsGivenCount: Int!
+  
+  # Relationships
+  recognitionsReceived: [Recognition!]!
+  recognitionsGiven: [Recognition!]!
+  notifications: [Notification!]!
+  
+  # New features
+  badges: [Badge!]!
+  streak: RecognitionStreak
+  stats: UserStats
+}
+
+type Recognition {
+  id: ID!
+  message: String!
+  emoji: String!
+  visibility: RecognitionVisibility!
+  status: RecognitionStatus!
+  
+  # Relationships
+  fromUser: User!
+  toUser: User!
+  
+  # Metadata
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  
+  # Analytics fields
+  team: String
+  department: String
+  keywords: [String!]
+  
+  # Future extensibility
+  likes: Int!
+  reactions: [Reaction!]
+  comments: [Comment!]
+  
+  # New features
+  category: RecognitionCategory
+}
+
+type Notification {
+  id: ID!
+  type: String!
+  title: String!
+  message: String!
+  isRead: Boolean!
+  userId: ID!
+  recognitionId: ID
+  
+  createdAt: DateTime!
+}
+
+type Reaction {
+  id: ID!
+  emoji: String!
+  userId: ID!
+  recognitionId: ID!
+  createdAt: DateTime!
+}
+
+type Comment {
+  id: ID!
+  message: String!
+  userId: ID!
+  recognitionId: ID!
+  createdAt: DateTime!
+}
+
+type Analytics {
+  totalRecognitions: Int!
+  recognitionsByTeam: [TeamAnalytics!]!
+  recognitionsByDepartment: [DepartmentAnalytics!]!
+  topRecognizers: [User!]!
+  topRecipients: [User!]!
+  recognitionsByVisibility: [VisibilityAnalytics!]!
+  recognitionsByKeyword: [KeywordAnalytics!]!
+}
+
+type TeamAnalytics {
+  team: String!
+  count: Int!
+  percentage: Float!
+}
+
+type DepartmentAnalytics {
+  department: String!
+  count: Int!
+  percentage: Float!
+}
+
+type VisibilityAnalytics {
+  visibility: RecognitionVisibility!
+  count: Int!
+  percentage: Float!
+}
+
+type KeywordAnalytics {
+  keyword: String!
+  count: Int!
+  percentage: Float!
+}
+
+type AuthPayload {
+  token: String!
+  user: User!
+}
+
+input CreateRecognitionInput {
+  toUserId: ID!
+  message: String!
+  emoji: String!
+  visibility: RecognitionVisibility!
+}
+
+input UpdateRecognitionInput {
+  id: ID!
+  message: String
+  emoji: String
+  visibility: RecognitionVisibility
+}
+
+input CreateUserInput {
+  email: String!
+  name: String!
+  role: UserRole!
+  team: String
+  department: String
+}
+
+type Query {
+  # User queries
+  me: User
+  user(id: ID!): User
+  users: [User!]!
+  usersByTeam(team: String!): [User!]!
+  usersByDepartment(department: String!): [User!]!
+  
+  # Recognition queries
+  recognition(id: ID!): Recognition
+  recognitions(
+    fromUserId: ID
+    toUserId: ID
+    visibility: RecognitionVisibility
+    status: RecognitionStatus
+    team: String
+    department: String
+    limit: Int
+    offset: Int
+  ): [Recognition!]!
+  
+  # Notification queries
+  myNotifications: [Notification!]!
+  unreadNotifications: [Notification!]!
+  
+  # Analytics queries
+  analytics(
+    startDate: DateTime
+    endDate: DateTime
+    team: String
+    department: String
+  ): Analytics!
+  
+  # Search and filtering
+  searchRecognitions(query: String!): [Recognition!]!
+  recognitionsByKeyword(keyword: String!): [Recognition!]!
+  
+  # New feature queries
+  badges: [Badge!]!
+  userBadges(userId: ID!): [Badge!]!
+  recognitionCategories: [RecognitionCategory!]!
+  userStreak(userId: ID!): RecognitionStreak
+  leaderboard(type: String!, limit: Int): [LeaderboardEntry!]!
+  recognitionStats(userId: ID!): UserStats
+  subscriptionDemo: SubscriptionDemo
+  
+  # Integration queries
+  integrations: [Integration!]!
+  integration(id: ID!): Integration
+  integrationEvents(integrationId: ID, status: IntegrationEventStatus, limit: Int): [IntegrationEvent!]!
+  slackMessages(channel: String, limit: Int): [SlackMessage!]!
+  teamsMessages(channel: String, limit: Int): [TeamsMessage!]!
+}
+
+type Mutation {
+  # Authentication
+  login(email: String!, password: String!): AuthPayload!
+  register(input: CreateUserInput!): AuthPayload!
+  
+  # Recognition mutations
+  createRecognition(input: CreateRecognitionInput!): Recognition!
+  updateRecognition(input: UpdateRecognitionInput!): Recognition!
+  deleteRecognition(id: ID!): Boolean!
+  approveRecognition(id: ID!): Recognition!
+  rejectRecognition(id: ID!): Recognition!
+  
+  # Reaction mutations
+  addReaction(recognitionId: ID!, emoji: String!): Reaction!
+  removeReaction(recognitionId: ID!, emoji: String!): Boolean!
+  
+  # Comment mutations
+  addComment(recognitionId: ID!, message: String!): Comment!
+  deleteComment(id: ID!): Boolean!
+  
+  # Notification mutations
+  markNotificationAsRead(id: ID!): Notification!
+  markAllNotificationsAsRead: Boolean!
+  
+  # User mutations
+  updateProfile(input: UpdateUserInput!): User!
+  
+  # New feature mutations
+  awardBadge(userId: ID!, badgeId: ID!): Badge!
+  updateStreak(userId: ID!): RecognitionStreak!
+  createRecognitionWithCategory(input: CreateRecognitionWithCategoryInput!): Recognition!
+  
+  # Integration mutations
+  createIntegration(input: CreateIntegrationInput!): Integration!
+  updateIntegration(input: UpdateIntegrationInput!): Integration!
+  deleteIntegration(id: ID!): Boolean!
+  sendSlackMessage(input: SendSlackMessageInput!): SlackMessage!
+  sendTeamsMessage(input: SendTeamsMessageInput!): TeamsMessage!
+  retryIntegrationEvent(eventId: ID!): IntegrationEvent!
+}
+
+type Subscription {
+  # Real-time updates
+  recognitionCreated: Recognition!
+  recognitionUpdated: Recognition!
+  recognitionDeleted: Recognition!
+  
+  # Notification subscriptions
+  notificationReceived: Notification!
+  
+  # Analytics updates
+  analyticsUpdated: Analytics!
+  
+  # New feature subscriptions
+  badgeAwarded: Badge!
+  streakUpdated: RecognitionStreak!
+  
+  # Integration subscriptions
+  integrationEventCreated: IntegrationEvent!
+  slackMessageSent: SlackMessage!
+  teamsMessageSent: TeamsMessage!
+}
+
+# New feature types
+type Badge {
+  id: ID!
+  name: String!
+  description: String!
+  icon: String!
+  criteria: String!
+  color: String!
+  awardedAt: DateTime
+}
+
+type RecognitionCategory {
+  id: ID!
+  name: String!
+  icon: String!
+  color: String!
+}
+
+type RecognitionStreak {
+  userId: ID!
+  currentStreak: Int!
+  longestStreak: Int!
+  lastRecognitionDate: DateTime!
+}
+
+type UserStats {
+  totalRecognitionsGiven: Int!
+  totalRecognitionsReceived: Int!
+  averageLikesPerRecognition: Float!
+  badgesCount: Int!
+  currentStreak: Int!
+  longestStreak: Int!
+  favoriteEmoji: String!
+}
+
+type LeaderboardEntry {
+  id: ID!
+  name: String!
+  email: String!
+  role: UserRole!
+  team: String
+  department: String
+  rank: Int!
+  currentStreak: Int
+  longestStreak: Int
+  recognitionsGivenCount: Int!
+  recognitionsReceivedCount: Int!
+}
+
+input CreateRecognitionWithCategoryInput {
+  toUserId: ID!
+  message: String!
+  emoji: String!
+  visibility: RecognitionVisibility!
+  categoryId: ID!
+}
+
+input UpdateUserInput {
+  name: String
+  team: String
+  department: String
+}
+
+type SubscriptionDemo {
+  recognitionCreated: Recognition!
+  badgeAwarded: Badge!
+  streakUpdated: RecognitionStreak!
+}
+
+# Slack/Teams Integration Types
+enum IntegrationType {
+  SLACK
+  TEAMS
+  DISCORD
+}
+
+enum IntegrationEventType {
+  RECOGNITION_CREATED
+  RECOGNITION_APPROVED
+  BADGE_AWARDED
+  STREAK_UPDATED
+  LEADERBOARD_UPDATE
+}
+
+type Integration {
+  id: ID!
+  type: IntegrationType!
+  workspaceId: String!
+  channelId: String!
+  webhookUrl: String!
+  isActive: Boolean!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  
+  # Integration stats
+  eventsSent: Int!
+  lastEventSent: DateTime
+}
+
+type IntegrationEvent {
+  id: ID!
+  integrationId: ID!
+  eventType: IntegrationEventType!
+  payload: JSON!
+  status: IntegrationEventStatus!
+  errorMessage: String
+  sentAt: DateTime!
+  deliveredAt: DateTime
+}
+
+enum IntegrationEventStatus {
+  PENDING
+  SENT
+  FAILED
+  RETRY
+}
+
+type SlackMessage {
+  id: ID!
+  channel: String!
+  text: String!
+  attachments: [SlackAttachment!]!
+  timestamp: String!
+  threadTs: String
+}
+
+type SlackAttachment {
+  title: String
+  text: String
+  color: String
+  fields: [SlackField!]!
+  actions: [SlackAction!]!
+}
+
+type SlackField {
+  title: String!
+  value: String!
+  short: Boolean!
+}
+
+type SlackAction {
+  name: String!
+  text: String!
+  type: String!
+  value: String!
+  style: String
+}
+
+type TeamsMessage {
+  id: ID!
+  channel: String!
+  text: String!
+  cards: [TeamsCard!]!
+  timestamp: String!
+}
+
+type TeamsCard {
+  title: String!
+  text: String!
+  images: [TeamsImage!]!
+  buttons: [TeamsButton!]!
+}
+
+type TeamsImage {
+  url: String!
+  alt: String!
+}
+
+type TeamsButton {
+  type: String!
+  title: String!
+  value: String!
+}
+
+input CreateIntegrationInput {
+  type: IntegrationType!
+  workspaceId: String!
+  channelId: String!
+  webhookUrl: String!
+}
+
+input UpdateIntegrationInput {
+  id: ID!
+  isActive: Boolean
+  webhookUrl: String
+}
+
+input SendSlackMessageInput {
+  channel: String!
+  text: String!
+  attachments: [SlackAttachmentInput!]
+  threadTs: String
+}
+
+input SlackAttachmentInput {
+  title: String
+  text: String
+  color: String
+  fields: [SlackFieldInput!]
+  actions: [SlackActionInput!]
+}
+
+input SlackFieldInput {
+  title: String!
+  value: String!
+  short: Boolean!
+}
+
+input SlackActionInput {
+  name: String!
+  text: String!
+  type: String!
+  value: String!
+  style: String
+}
+
+input SendTeamsMessageInput {
+  channel: String!
+  text: String!
+  cards: [TeamsCardInput!]
+}
+
+input TeamsCardInput {
+  title: String!
+  text: String!
+  images: [TeamsImageInput!]
+  buttons: [TeamsButtonInput!]
+}
+
+input TeamsImageInput {
+  url: String!
+  alt: String!
+}
+
+input TeamsButtonInput {
+  type: String!
+  title: String!
+  value: String!
+}

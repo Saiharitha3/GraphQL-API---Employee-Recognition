@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Recognition API - GraphQL Interface</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: #666;
+            font-weight: 400;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .query-section, .result-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .query-input {
+            width: 100%;
+            min-height: 200px;
+            padding: 20px;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            background: #f8f9fa;
+            color: #333;
+            resize: vertical;
+            transition: all 0.3s ease;
+        }
+
+        .query-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            background: #fff;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 500;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: white;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(108, 117, 125, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+        }
+
+        .status {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status.info {
+            background: linear-gradient(135deg, #17a2b8, #20c997);
+            color: white;
+            box-shadow: 0 4px 15px rgba(23, 162, 184, 0.3);
+        }
+
+        .status.success {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        .status.error {
+            background: linear-gradient(135deg, #dc3545, #fd7e14);
+            color: white;
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+        }
+
+        .result-display {
+            background: #f8f9fa;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            padding: 20px;
+            min-height: 200px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #333;
+            white-space: pre-wrap;
+            overflow-x: auto;
+        }
+
+        .examples {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .examples-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .example-item {
+            background: #f8f9fa;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .example-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .example-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .example-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .copy-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .copy-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .copy-btn.copied {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
+        }
+
+        .copy-btn.copied:hover {
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.4);
+        }
+
+        .example-query {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 12px;
+            line-height: 1.5;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .floating-card {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .examples-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .feature-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-left: 10px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header floating-card">
+            <h1><i class="fas fa-trophy"></i> Employee Recognition API</h1>
+            <p>Modern GraphQL Interface - No Authentication Required</p>
+            <div class="feature-badge">Real-time Subscriptions</div>
+            <div class="feature-badge">Gamification</div>
+            <div class="feature-badge">Analytics</div>
+        </div>
+        
+        <div class="main-content">
+            <div class="query-section fade-in">
+                <h2 class="section-title">
+                    <i class="fas fa-code"></i>
+                    Query Editor
+                </h2>
+                <textarea id="queryInput" class="query-input" placeholder="Enter your GraphQL query here...">query {
+  users {
+    id
+    name
+    email
+    role
+    team
+    department
+  }
+}</textarea>
+                
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="executeQuery()">
+                        <i class="fas fa-play"></i>
+                        Execute Query
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearQuery()">
+                        <i class="fas fa-trash"></i>
+                        Clear
+                    </button>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-success" onclick="loadExample('users')">
+                        <i class="fas fa-users"></i>
+                        Get Users
+                    </button>
+                    <button class="btn btn-success" onclick="loadExample('recognitions')">
+                        <i class="fas fa-star"></i>
+                        Get Recognitions
+                    </button>
+                    <button class="btn btn-success" onclick="loadExample('create')">
+                        <i class="fas fa-plus"></i>
+                        Create Recognition
+                    </button>
+                    <button class="btn btn-success" onclick="loadExample('analytics')">
+                        <i class="fas fa-chart-bar"></i>
+                        Get Analytics
+                    </button>
+                    <button class="btn btn-success" onclick="loadExample('favoriteEmoji')">
+                        <i class="fas fa-heart"></i>
+                        Favorite Emoji
+                    </button>
+                    <button class="btn btn-success" onclick="loadExample('badges')">
+                        <i class="fas fa-medal"></i>
+                        Badges
+                    </button>
+                    <button class="btn btn-success" onclick="loadExample('leaderboard')">
+                        <i class="fas fa-trophy"></i>
+                        Leaderboard
+                    </button>
+                    <button class="btn btn-success" onclick="loadExample('subscription')">
+                        <i class="fas fa-broadcast-tower"></i>
+                        Subscription Demo
+                    </button>
+                </div>
+                
+                <div id="status" class="status info">
+                    <i class="fas fa-info-circle"></i>
+                    Ready to execute queries! No authentication required. Use "Subscription Demo" for demo data, or wscat for real-time subscriptions.
+                </div>
+            </div>
+            
+            <div class="result-section fade-in">
+                <h2 class="section-title">
+                    <i class="fas fa-chart-line"></i>
+                    Results
+                </h2>
+                <div id="resultDisplay" class="result-display">
+                    Results will appear here...
+                </div>
+            </div>
+        </div>
+        
+        <div class="examples fade-in">
+            <h2 class="section-title">
+                <i class="fas fa-lightbulb"></i>
+                Example Queries
+            </h2>
+            
+            <div class="examples-grid">
+                <div class="example-item">
+                    <div class="example-header">
+                        <div class="example-title">
+                            <i class="fas fa-users"></i>
+                            Get All Users
+                        </div>
+                                                 <button class="copy-btn" onclick="copyQueryToEditor('users')">
+                             <i class="fas fa-copy"></i>
+                             Copy to Clipboard
+                         </button>
+                    </div>
+                    <div class="example-query">query {
+  users {
+    id
+    name
+    email
+    role
+    team
+    department
+  }
+}</div>
+                </div>
+                
+                <div class="example-item">
+                    <div class="example-header">
+                        <div class="example-title">
+                            <i class="fas fa-star"></i>
+                            Get All Recognitions
+                        </div>
+                                                 <button class="copy-btn" onclick="copyQueryToEditor('recognitions')">
+                             <i class="fas fa-copy"></i>
+                             Copy to Clipboard
+                         </button>
+                    </div>
+                    <div class="example-query">query {
+  recognitions {
+    id
+    message
+    emoji
+    visibility
+    status
+    fromUser {
+      name
+    }
+    toUser {
+      name
+    }
+  }
+}</div>
+                </div>
+                
+                <div class="example-item">
+                    <div class="example-header">
+                        <div class="example-title">
+                            <i class="fas fa-plus"></i>
+                            Create a Recognition
+                        </div>
+                                                 <button class="copy-btn" onclick="copyQueryToEditor('create')">
+                             <i class="fas fa-copy"></i>
+                             Copy to Clipboard
+                         </button>
+                    </div>
+                    <div class="example-query">mutation {
+  createRecognition(input: {
+    toUserId: "2"
+    message: "Amazing work on the project!"
+    emoji: "🎉"
+    visibility: PUBLIC
+  }) {
+    id
+    message
+    emoji
+    fromUser {
+      name
+    }
+    toUser {
+      name
+    }
+  }
+}</div>
+                </div>
+                
+                <div class="example-item">
+                    <div class="example-header">
+                        <div class="example-title">
+                            <i class="fas fa-chart-bar"></i>
+                            Get Analytics
+                        </div>
+                                                 <button class="copy-btn" onclick="copyQueryToEditor('analytics')">
+                             <i class="fas fa-copy"></i>
+                             Copy to Clipboard
+                         </button>
+                    </div>
+                    <div class="example-query">query {
+  analytics {
+    totalRecognitions
+    recognitionsByTeam {
+      team
+      count
+      percentage
+    }
+    topRecognizers {
+      name
+      recognitionsGivenCount
+    }
+  }
+}</div>
+                </div>
+                
+                <div class="example-item">
+                    <div class="example-header">
+                        <div class="example-title">
+                            <i class="fas fa-medal"></i>
+                            Get Badges
+                        </div>
+                                                 <button class="copy-btn" onclick="copyQueryToEditor('badges')">
+                             <i class="fas fa-copy"></i>
+                             Copy to Clipboard
+                         </button>
+                    </div>
+                    <div class="example-query">query {
+  badges {
+    id
+    name
+    description
+    icon
+    color
+  }
+}</div>
+                </div>
+                
+                <div class="example-item">
+                    <div class="example-header">
+                        <div class="example-title">
+                            <i class="fas fa-trophy"></i>
+                            Get Leaderboard
+                        </div>
+                                                 <button class="copy-btn" onclick="copyQueryToEditor('leaderboard')">
+                             <i class="fas fa-copy"></i>
+                             Copy to Clipboard
+                         </button>
+                    </div>
+                    <div class="example-query">query {
+  leaderboard(type: "RECOGNITIONS_GIVEN", limit: 5) {
+    name
+    rank
+    recognitionsGivenCount
+  }
+}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // GraphQL endpoint URL
+        const API_URL = 'http://localhost:4000/graphql';
+        
+        // Execute GraphQL query
+        async function executeQuery() {
+            const queryInput = document.getElementById('queryInput');
+            const statusDiv = document.getElementById('status');
+            const resultDiv = document.getElementById('resultDisplay');
+            
+            const query = queryInput.value.trim();
+            
+            if (!query) {
+                showStatus('Please enter a query', 'error');
+                return;
+            }
+            
+            showStatus('Executing query...', 'info');
+            resultDiv.innerHTML = '<div class="loading"></div> Executing...';
+            
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        query: query
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.errors) {
+                    showStatus('Query executed with errors', 'error');
+                    resultDiv.textContent = JSON.stringify(data, null, 2);
+                } else {
+                    showStatus('Query executed successfully!', 'success');
+                    resultDiv.textContent = JSON.stringify(data, null, 2);
+                }
+            } catch (error) {
+                showStatus('Network error occurred', 'error');
+                resultDiv.textContent = `Error: ${error.message}`;
+            }
+        }
+        
+        // Clear query input
+        function clearQuery() {
+            document.getElementById('queryInput').value = '';
+            document.getElementById('resultDisplay').textContent = 'Results will appear here...';
+            showStatus('Query cleared', 'info');
+        }
+        
+        // Show status message
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.className = `status ${type}`;
+            
+            const icon = type === 'success' ? 'fas fa-check-circle' : 
+                        type === 'error' ? 'fas fa-exclamation-circle' : 
+                        'fas fa-info-circle';
+            
+            statusDiv.innerHTML = `<i class="${icon}"></i> ${message}`;
+        }
+        
+        // Load example queries
+        function loadExample(type) {
+            const examples = {
+                users: `query {
+  users {
+    id
+    name
+    email
+    role
+    team
+    department
+  }
+}`,
+                recognitions: `query {
+  recognitions {
+    id
+    message
+    emoji
+    visibility
+    status
+    fromUser {
+      name
+    }
+    toUser {
+      name
+    }
+  }
+}`,
+                create: `mutation {
+  createRecognition(input: {
+    toUserId: "2"
+    message: "Amazing work on the project!"
+    emoji: "🎉"
+    visibility: PUBLIC
+  }) {
+    id
+    message
+    emoji
+    fromUser {
+      name
+    }
+    toUser {
+      name
+    }
+  }
+}`,
+                analytics: `query {
+  analytics {
+    totalRecognitions
+    recognitionsByTeam {
+      team
+      count
+      percentage
+    }
+    topRecognizers {
+      name
+      recognitionsGivenCount
+    }
+  }
+}`,
+                favoriteEmoji: `query {
+  recognitionStats(userId: "2") {
+    totalRecognitionsGiven
+    totalRecognitionsReceived
+    averageLikesPerRecognition
+    badgesCount
+    currentStreak
+    longestStreak
+    favoriteEmoji
+  }
+}`,
+                badges: `query {
+  badges {
+    id
+    name
+    description
+    icon
+    color
+  }
+}`,
+                leaderboard: `query {
+  leaderboard(type: "RECOGNITIONS_GIVEN", limit: 5) {
+    name
+    rank
+    recognitionsGivenCount
+  }
+}`,
+                subscription: `# Subscription Demo Query (Works in Web Interface)
+# This query returns mock subscription data for testing
+query {
+  subscriptionDemo {
+    recognitionCreated {
+      id
+      message
+      emoji
+      fromUser {
+        name
+      }
+      toUser {
+        name
+      }
+    }
+    badgeAwarded {
+      id
+      name
+      description
+      icon
+      awardedAt
+    }
+    streakUpdated {
+      userId
+      currentStreak
+      longestStreak
+      lastRecognitionDate
+    }
+  }
+}
+
+# REAL-TIME SUBSCRIPTIONS (Require WebSocket):
+# 
+# To test actual real-time subscriptions, use wscat:
+# 1. Install: npm install -g wscat
+# 2. Connect: wscat -c ws://localhost:4000/graphql
+# 3. Subscribe: {"type":"start","id":"1","payload":{"query":"subscription { recognitionCreated { id message emoji fromUser { name } toUser { name } } }"}}
+# 4. Trigger events in another terminal:
+#    curl -X POST -H "Content-Type: application/json" -d '{"query":"mutation { createRecognition(input: { toUserId: \"2\", message: \"Test!\", emoji: \"🚀\", visibility: PUBLIC }) { id } }"}' http://localhost:4000/graphql`
+            };
+            
+            const queryInput = document.getElementById('queryInput');
+            queryInput.value = examples[type];
+            showStatus(`Loaded ${type} example`, 'info');
+        }
+        
+        // Keyboard shortcuts
+        document.getElementById('queryInput').addEventListener('keydown', function(e) {
+            // Ctrl+Enter to execute query
+            if (e.ctrlKey && e.key === 'Enter') {
+                executeQuery();
+            }
+        });
+
+        // Add some interactive effects
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add hover effects to example items
+            const exampleItems = document.querySelectorAll('.example-item');
+            exampleItems.forEach(item => {
+                item.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px)';
+                });
+                item.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+        });
+
+        // Function to copy query to clipboard with visual feedback
+        function copyQueryToEditor(type) {
+            const examples = {
+                users: `query {
+  users {
+    id
+    name
+    email
+    role
+    team
+    department
+  }
+}`,
+                recognitions: `query {
+  recognitions {
+    id
+    message
+    emoji
+    visibility
+    status
+    fromUser {
+      name
+    }
+    toUser {
+      name
+    }
+  }
+}`,
+                create: `mutation {
+  createRecognition(input: {
+    toUserId: "2"
+    message: "Amazing work on the project!"
+    emoji: "🎉"
+    visibility: PUBLIC
+  }) {
+    id
+    message
+    emoji
+    fromUser {
+      name
+    }
+    toUser {
+      name
+    }
+  }
+}`,
+                analytics: `query {
+  analytics {
+    totalRecognitions
+    recognitionsByTeam {
+      team
+      count
+      percentage
+    }
+    topRecognizers {
+      name
+      recognitionsGivenCount
+    }
+  }
+}`,
+                favoriteEmoji: `query {
+  recognitionStats(userId: "2") {
+    totalRecognitionsGiven
+    totalRecognitionsReceived
+    averageLikesPerRecognition
+    badgesCount
+    currentStreak
+    longestStreak
+    favoriteEmoji
+  }
+}`,
+                badges: `query {
+  badges {
+    id
+    name
+    description
+    icon
+    color
+  }
+}`,
+                leaderboard: `query {
+  leaderboard(type: "RECOGNITIONS_GIVEN", limit: 5) {
+    name
+    rank
+    recognitionsGivenCount
+  }
+}`,
+                subscription: `# Subscription Demo Query (Works in Web Interface)
+# This query returns mock subscription data for testing
+query {
+  subscriptionDemo {
+    recognitionCreated {
+      id
+      message
+      emoji
+      fromUser {
+        name
+      }
+      toUser {
+        name
+      }
+    }
+    badgeAwarded {
+      id
+      name
+      description
+      icon
+      awardedAt
+    }
+    streakUpdated {
+      userId
+      currentStreak
+      longestStreak
+      lastRecognitionDate
+    }
+  }
+}
+
+# REAL-TIME SUBSCRIPTIONS (Require WebSocket):
+# 
+# To test actual real-time subscriptions, use wscat:
+# 1. Install: npm install -g wscat
+# 2. Connect: wscat -c ws://localhost:4000/graphql
+# 3. Subscribe: {"type":"start","id":"1","payload":{"query":"subscription { recognitionCreated { id message emoji fromUser { name } toUser { name } } }"}}
+# 4. Trigger events in another terminal:
+#    curl -X POST -H "Content-Type: application/json" -d '{"query":"mutation { createRecognition(input: { toUserId: \"2\", message: \"Test!\", emoji: \"🚀\", visibility: PUBLIC }) { id } }"}' http://localhost:4000/graphql`
+            };
+            
+            const queryToCopy = examples[type];
+            
+            // Copy to clipboard
+            navigator.clipboard.writeText(queryToCopy).then(() => {
+                // Visual feedback for the copy button
+                const copyBtn = event.target;
+                const originalText = copyBtn.innerHTML;
+                const originalClass = copyBtn.className;
+                
+                copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                copyBtn.className = 'copy-btn copied';
+                
+                setTimeout(() => {
+                    copyBtn.innerHTML = originalText;
+                    copyBtn.className = originalClass;
+                }, 2000);
+                
+                showStatus(`Copied ${type} example to clipboard`, 'success');
+            }).catch(err => {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = queryToCopy;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                
+                // Visual feedback
+                const copyBtn = event.target;
+                const originalText = copyBtn.innerHTML;
+                const originalClass = copyBtn.className;
+                
+                copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                copyBtn.className = 'copy-btn copied';
+                
+                setTimeout(() => {
+                    copyBtn.innerHTML = originalText;
+                    copyBtn.className = originalClass;
+                }, 2000);
+                
+                showStatus(`Copied ${type} example to clipboard`, 'success');
+            });
+        }
+    </script>
+</body>
+</html> 

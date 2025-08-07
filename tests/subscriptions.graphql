@@ -1,0 +1,420 @@
+# 🧪 Employee Recognition API - Test Subscriptions
+# Use these subscriptions with WebSocket clients like wscat
+
+# ========================================
+# 📡 REAL-TIME SUBSCRIPTIONS
+# ========================================
+
+# Subscribe to new recognition creation
+subscription RecognitionCreated {
+  recognitionCreated {
+    id
+    message
+    emoji
+    visibility
+    status
+    createdAt
+    fromUser {
+      id
+      name
+      role
+    }
+    toUser {
+      id
+      name
+      role
+    }
+    team
+    department
+    keywords
+    likes
+  }
+}
+
+# Subscribe to recognition updates
+subscription RecognitionUpdated {
+  recognitionUpdated {
+    id
+    message
+    emoji
+    visibility
+    status
+    createdAt
+    updatedAt
+    fromUser {
+      id
+      name
+      role
+    }
+    toUser {
+      id
+      name
+      role
+    }
+    team
+    department
+    keywords
+    likes
+  }
+}
+
+# Subscribe to recognition deletion
+subscription RecognitionDeleted {
+  recognitionDeleted {
+    id
+    message
+    emoji
+    visibility
+    status
+    createdAt
+    fromUser {
+      id
+      name
+    }
+    toUser {
+      id
+      name
+    }
+    team
+    department
+  }
+}
+
+# ========================================
+# 🏅 BADGE & GAMIFICATION SUBSCRIPTIONS
+# ========================================
+
+# Subscribe to badge awards
+subscription BadgeAwarded {
+  badgeAwarded {
+    id
+    name
+    description
+    icon
+    criteria
+    color
+    awardedAt
+  }
+}
+
+# Subscribe to streak updates
+subscription StreakUpdated {
+  streakUpdated {
+    userId
+    currentStreak
+    longestStreak
+    lastRecognitionDate
+  }
+}
+
+# ========================================
+# 🔔 NOTIFICATION SUBSCRIPTIONS
+# ========================================
+
+# Subscribe to new notifications
+subscription NotificationReceived {
+  notificationReceived {
+    id
+    type
+    title
+    message
+    isRead
+    userId
+    recognitionId
+    createdAt
+  }
+}
+
+# ========================================
+# 📊 ANALYTICS SUBSCRIPTIONS
+# ========================================
+
+# Subscribe to analytics updates
+subscription AnalyticsUpdated {
+  analyticsUpdated {
+    totalRecognitions
+    recognitionsByTeam {
+      team
+      count
+      percentage
+    }
+    topRecognizers {
+      id
+      name
+      recognitionsGivenCount
+    }
+    lastUpdated
+  }
+}
+
+# ========================================
+# 🎯 FILTERED SUBSCRIPTIONS (Future Enhancement)
+# ========================================
+
+# Subscribe to recognitions by team
+subscription RecognitionCreatedByTeam($team: String!) {
+  recognitionCreated(team: $team) {
+    id
+    message
+    emoji
+    fromUser {
+      name
+    }
+    toUser {
+      name
+    }
+    team
+    createdAt
+  }
+}
+
+# Subscribe to recognitions by user
+subscription RecognitionCreatedByUser($userId: ID!) {
+  recognitionCreated(userId: $userId) {
+    id
+    message
+    emoji
+    fromUser {
+      name
+    }
+    toUser {
+      name
+    }
+    createdAt
+  }
+}
+
+# Subscribe to badge awards for specific user
+subscription BadgeAwardedForUser($userId: ID!) {
+  badgeAwarded(userId: $userId) {
+    id
+    name
+    description
+    icon
+    awardedAt
+  }
+}
+
+# ========================================
+# 🔄 BATCH SUBSCRIPTIONS (Future Enhancement)
+# ========================================
+
+# Subscribe to batch recognition events
+subscription BatchRecognitionEvents {
+  batchRecognitionEvents {
+    type
+    count
+    recognitions {
+      id
+      message
+      emoji
+      fromUser {
+        name
+      }
+      toUser {
+        name
+      }
+    }
+    timestamp
+  }
+}
+
+# Subscribe to daily summary
+subscription DailySummary {
+  dailySummary {
+    date
+    totalRecognitions
+    topRecognizers {
+      name
+      count
+    }
+    topRecipients {
+      name
+      count
+    }
+    badgesAwarded {
+      name
+      count
+    }
+    averageStreak
+  }
+}
+
+# ========================================
+# 📱 MOBILE-FRIENDLY SUBSCRIPTIONS
+# ========================================
+
+# Lightweight recognition subscription for mobile
+subscription LightweightRecognitionCreated {
+  recognitionCreated {
+    id
+    message
+    emoji
+    fromUser {
+      name
+    }
+    toUser {
+      name
+    }
+    createdAt
+  }
+}
+
+# Lightweight badge subscription for mobile
+subscription LightweightBadgeAwarded {
+  badgeAwarded {
+    id
+    name
+    icon
+    awardedAt
+  }
+}
+
+# ========================================
+# 🎯 TESTING SUBSCRIPTIONS
+# ========================================
+
+# Test subscription with minimal fields
+subscription TestMinimalRecognition {
+  recognitionCreated {
+    id
+    message
+  }
+}
+
+# Test subscription with all fields
+subscription TestFullRecognition {
+  recognitionCreated {
+    id
+    message
+    emoji
+    visibility
+    status
+    createdAt
+    updatedAt
+    team
+    department
+    keywords
+    likes
+    fromUser {
+      id
+      name
+      email
+      role
+      team
+      department
+    }
+    toUser {
+      id
+      name
+      email
+      role
+      team
+      department
+    }
+    category {
+      id
+      name
+      icon
+      color
+    }
+    reactions {
+      id
+      emoji
+      userId
+      createdAt
+    }
+    comments {
+      id
+      message
+      userId
+      createdAt
+    }
+  }
+}
+
+# ========================================
+# 📡 WEBSOCKET TESTING COMMANDS
+# ========================================
+
+# Install wscat:
+# npm install -g wscat
+
+# Connect to WebSocket:
+# wscat -c ws://localhost:4000/graphql
+
+# Send subscription message:
+# {"type":"start","id":"1","payload":{"query":"subscription { recognitionCreated { id message emoji fromUser { name } toUser { name } } }"}}
+
+# Send stop message:
+# {"type":"stop","id":"1"}
+
+# ========================================
+# 🧪 SUBSCRIPTION TESTING SCENARIOS
+# ========================================
+
+# Scenario 1: Test recognition creation
+# 1. Start subscription: recognitionCreated
+# 2. In another terminal, create a recognition
+# 3. Verify real-time update received
+
+# Scenario 2: Test badge awarding
+# 1. Start subscription: badgeAwarded
+# 2. In another terminal, award a badge
+# 3. Verify real-time update received
+
+# Scenario 3: Test multiple subscriptions
+# 1. Start multiple subscriptions in different terminals
+# 2. Trigger events
+# 3. Verify all subscriptions receive updates
+
+# Scenario 4: Test subscription error handling
+# 1. Send malformed subscription query
+# 2. Verify proper error response
+# 3. Verify connection remains stable
+
+# Scenario 5: Test subscription with authentication
+# 1. Start subscription with auth header
+# 2. Verify filtered results based on user permissions
+# 3. Test with different user roles
+
+# ========================================
+# 📊 SUBSCRIPTION PERFORMANCE TESTING
+# ========================================
+
+# Test concurrent subscriptions
+# 1. Open 10+ wscat connections
+# 2. Subscribe to same event in all
+# 3. Trigger single event
+# 4. Verify all receive update within reasonable time
+
+# Test subscription with large payload
+# 1. Subscribe to full recognition with all fields
+# 2. Create recognition with many reactions/comments
+# 3. Verify payload size doesn't cause issues
+
+# Test subscription stability
+# 1. Keep subscription open for extended period
+# 2. Trigger periodic events
+# 3. Verify connection remains stable
+
+# ========================================
+# 🔧 SUBSCRIPTION DEBUGGING
+# ========================================
+
+# Common issues and solutions:
+
+# Issue: Connection refused
+# Solution: Ensure WebSocket server is running on correct port
+
+# Issue: Subscription not receiving updates
+# Solution: Check that events are being published via pubsub
+
+# Issue: Subscription with auth not working
+# Solution: Verify auth context is properly passed to WebSocket
+
+# Issue: Large payload causing issues
+# Solution: Use lightweight subscriptions for mobile clients
+
+# Issue: Multiple subscriptions causing performance issues
+# Solution: Implement subscription batching or rate limiting 

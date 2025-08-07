@@ -1,0 +1,414 @@
+# 🧪 Employee Recognition API - Test Queries
+# Use these queries with your GraphQL client or curl commands
+
+# ========================================
+# 🔍 BASIC QUERIES
+# ========================================
+
+# Get all users with basic info
+query GetAllUsers {
+  users {
+    id
+    name
+    email
+    role
+    team
+    department
+    recognitionsGivenCount
+    recognitionsReceivedCount
+  }
+}
+
+# Get specific user with full details
+query GetUser($userId: ID!) {
+  user(id: $userId) {
+    id
+    name
+    email
+    role
+    team
+    department
+    recognitionsGivenCount
+    recognitionsReceivedCount
+    badges {
+      id
+      name
+      description
+      icon
+      awardedAt
+    }
+    streak {
+      currentStreak
+      longestStreak
+      lastRecognitionDate
+    }
+    stats {
+      totalRecognitionsGiven
+      totalRecognitionsReceived
+      averageLikesPerRecognition
+      badgesCount
+      currentStreak
+      longestStreak
+      favoriteEmoji
+    }
+  }
+}
+
+# Get all recognitions with user details
+query GetAllRecognitions {
+  recognitions {
+    id
+    message
+    emoji
+    visibility
+    status
+    createdAt
+    updatedAt
+    team
+    department
+    keywords
+    likes
+    fromUser {
+      id
+      name
+      role
+    }
+    toUser {
+      id
+      name
+      role
+    }
+    category {
+      id
+      name
+      icon
+      color
+    }
+    reactions {
+      id
+      emoji
+      userId
+      createdAt
+    }
+    comments {
+      id
+      message
+      userId
+      createdAt
+    }
+  }
+}
+
+# Get specific recognition
+query GetRecognition($recognitionId: ID!) {
+  recognition(id: $recognitionId) {
+    id
+    message
+    emoji
+    visibility
+    status
+    createdAt
+    updatedAt
+    team
+    department
+    keywords
+    likes
+    fromUser {
+      id
+      name
+      role
+    }
+    toUser {
+      id
+      name
+      role
+    }
+    category {
+      id
+      name
+      icon
+      color
+    }
+    reactions {
+      id
+      emoji
+      userId
+      createdAt
+    }
+    comments {
+      id
+      message
+      userId
+      createdAt
+    }
+  }
+}
+
+# ========================================
+# 📊 ANALYTICS & REPORTING
+# ========================================
+
+# Get comprehensive analytics
+query GetAnalytics {
+  analytics {
+    totalRecognitions
+    recognitionsByTeam {
+      team
+      count
+      percentage
+    }
+    recognitionsByDepartment {
+      department
+      count
+      percentage
+    }
+    topRecognizers {
+      id
+      name
+      recognitionsGivenCount
+    }
+    topRecipients {
+      id
+      name
+      recognitionsReceivedCount
+    }
+    recognitionsByVisibility {
+      visibility
+      count
+      percentage
+    }
+    recognitionsByKeyword {
+      keyword
+      count
+      percentage
+    }
+  }
+}
+
+# Get user recognition statistics
+query GetUserStats($userId: ID!) {
+  recognitionStats(userId: $userId) {
+    totalRecognitionsGiven
+    totalRecognitionsReceived
+    averageLikesPerRecognition
+    badgesCount
+    currentStreak
+    longestStreak
+    favoriteEmoji
+  }
+}
+
+# Get leaderboard by different metrics
+query GetLeaderboard($type: String!, $limit: Int) {
+  leaderboard(type: $type, limit: $limit) {
+    id
+    name
+    rank
+    recognitionsGivenCount
+    recognitionsReceivedCount
+  }
+}
+
+# ========================================
+# 🏅 BADGES & GAMIFICATION
+# ========================================
+
+# Get all badges
+query GetAllBadges {
+  badges {
+    id
+    name
+    description
+    icon
+    criteria
+    color
+  }
+}
+
+# Get user's badges
+query GetUserBadges($userId: ID!) {
+  userBadges(userId: $userId) {
+    id
+    name
+    description
+    icon
+    criteria
+    color
+    awardedAt
+  }
+}
+
+# Get recognition categories
+query GetRecognitionCategories {
+  recognitionCategories {
+    id
+    name
+    icon
+    color
+  }
+}
+
+# Get user streak
+query GetUserStreak($userId: ID!) {
+  userStreak(userId: $userId) {
+    userId
+    currentStreak
+    longestStreak
+    lastRecognitionDate
+  }
+}
+
+# ========================================
+# 🔍 SEARCH & FILTERING
+# ========================================
+
+# Search recognitions by text
+query SearchRecognitions($query: String!) {
+  searchRecognitions(query: $query) {
+    id
+    message
+    emoji
+    fromUser {
+      name
+    }
+    toUser {
+      name
+    }
+    createdAt
+  }
+}
+
+# Get recognitions by keyword
+query GetRecognitionsByKeyword($keyword: String!) {
+  recognitionsByKeyword(keyword: $keyword) {
+    id
+    message
+    emoji
+    fromUser {
+      name
+    }
+    toUser {
+      name
+    }
+    createdAt
+  }
+}
+
+# Filter recognitions by various criteria
+query FilterRecognitions(
+  $fromUserId: ID
+  $toUserId: ID
+  $visibility: Visibility
+  $status: RecognitionStatus
+  $team: String
+  $department: String
+  $limit: Int
+  $offset: Int
+) {
+  recognitions(
+    fromUserId: $fromUserId
+    toUserId: $toUserId
+    visibility: $visibility
+    status: $status
+    team: $team
+    department: $department
+    limit: $limit
+    offset: $offset
+  ) {
+    id
+    message
+    emoji
+    visibility
+    status
+    fromUser {
+      name
+    }
+    toUser {
+      name
+    }
+    createdAt
+  }
+}
+
+# ========================================
+# 📡 SUBSCRIPTION DEMO
+# ========================================
+
+# Demo subscription data (for testing over HTTP)
+query GetSubscriptionDemo {
+  subscriptionDemo {
+    recognitionCreated {
+      id
+      message
+      emoji
+      fromUser {
+        name
+      }
+      toUser {
+        name
+      }
+    }
+    badgeAwarded {
+      id
+      name
+      description
+      icon
+      awardedAt
+    }
+    streakUpdated {
+      userId
+      currentStreak
+      longestStreak
+      lastRecognitionDate
+    }
+  }
+}
+
+# ========================================
+# 🔐 AUTHENTICATION TESTING
+# ========================================
+
+# Test current user (requires auth header)
+query GetCurrentUser {
+  me {
+    id
+    name
+    email
+    role
+    team
+    department
+    stats {
+      totalRecognitionsGiven
+      totalRecognitionsReceived
+      favoriteEmoji
+    }
+  }
+}
+
+# Get user's notifications (requires auth)
+query GetMyNotifications {
+  myNotifications {
+    id
+    type
+    title
+    message
+    isRead
+    userId
+    recognitionId
+    createdAt
+  }
+}
+
+# Get unread notifications count (requires auth)
+query GetUnreadNotifications {
+  unreadNotifications {
+    id
+    type
+    title
+    message
+    isRead
+    userId
+    recognitionId
+    createdAt
+  }
+} 

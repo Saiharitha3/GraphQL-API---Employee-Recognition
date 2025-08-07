@@ -1,0 +1,431 @@
+# 🧪 Employee Recognition API - Test Mutations
+# Use these mutations with your GraphQL client or curl commands
+
+# ========================================
+# 🔐 AUTHENTICATION
+# ========================================
+
+# Login with credentials
+mutation Login($email: String!, $password: String!) {
+  login(email: $email, password: $password) {
+    token
+    user {
+      id
+      name
+      email
+      role
+    }
+  }
+}
+
+# Register new user
+mutation Register($input: UserInput!) {
+  register(input: $input) {
+    token
+    user {
+      id
+      name
+      email
+      role
+      team
+      department
+    }
+  }
+}
+
+# Update user profile
+mutation UpdateProfile($input: UserUpdateInput!) {
+  updateProfile(input: $input) {
+    id
+    name
+    email
+    role
+    team
+    department
+    updatedAt
+  }
+}
+
+# ========================================
+# 🏆 RECOGNITION MANAGEMENT
+# ========================================
+
+# Create new recognition (requires auth)
+mutation CreateRecognition($input: RecognitionInput!) {
+  createRecognition(input: $input) {
+    id
+    message
+    emoji
+    visibility
+    status
+    fromUser {
+      id
+      name
+    }
+    toUser {
+      id
+      name
+    }
+    createdAt
+    updatedAt
+    team
+    department
+    keywords
+    likes
+  }
+}
+
+# Create recognition with category
+mutation CreateRecognitionWithCategory($input: RecognitionWithCategoryInput!) {
+  createRecognitionWithCategory(input: $input) {
+    id
+    message
+    emoji
+    visibility
+    status
+    fromUser {
+      id
+      name
+    }
+    toUser {
+      id
+      name
+    }
+    category {
+      id
+      name
+      icon
+      color
+    }
+    createdAt
+    updatedAt
+    team
+    department
+    keywords
+    likes
+  }
+}
+
+# Update recognition (requires MANAGER or HR role)
+mutation UpdateRecognition($input: RecognitionUpdateInput!) {
+  updateRecognition(input: $input) {
+    id
+    message
+    emoji
+    visibility
+    status
+    fromUser {
+      id
+      name
+    }
+    toUser {
+      id
+      name
+    }
+    createdAt
+    updatedAt
+    team
+    department
+    keywords
+    likes
+  }
+}
+
+# Delete recognition (requires HR role)
+mutation DeleteRecognition($id: ID!) {
+  deleteRecognition(id: $id)
+}
+
+# Approve recognition (requires MANAGER or HR role)
+mutation ApproveRecognition($id: ID!) {
+  approveRecognition(id: $id) {
+    id
+    message
+    emoji
+    visibility
+    status
+    fromUser {
+      id
+      name
+    }
+    toUser {
+      id
+      name
+    }
+    createdAt
+    updatedAt
+  }
+}
+
+# Reject recognition (requires MANAGER or HR role)
+mutation RejectRecognition($id: ID!) {
+  rejectRecognition(id: $id) {
+    id
+    message
+    emoji
+    visibility
+    status
+    fromUser {
+      id
+      name
+    }
+    toUser {
+      id
+      name
+    }
+    createdAt
+    updatedAt
+  }
+}
+
+# ========================================
+# 🏅 BADGE MANAGEMENT
+# ========================================
+
+# Award badge to user (requires MANAGER or HR role)
+mutation AwardBadge($userId: ID!, $badgeId: ID!) {
+  awardBadge(userId: $userId, badgeId: $badgeId) {
+    id
+    name
+    description
+    icon
+    criteria
+    color
+    awardedAt
+  }
+}
+
+# ========================================
+# 🔥 STREAK MANAGEMENT
+# ========================================
+
+# Update user streak
+mutation UpdateStreak($userId: ID!) {
+  updateStreak(userId: $userId) {
+    userId
+    currentStreak
+    longestStreak
+    lastRecognitionDate
+  }
+}
+
+# ========================================
+# 💬 REACTIONS & COMMENTS
+# ========================================
+
+# Add reaction to recognition
+mutation AddReaction($recognitionId: ID!, $emoji: String!) {
+  addReaction(recognitionId: $recognitionId, emoji: $emoji) {
+    id
+    emoji
+    userId
+    recognitionId
+    createdAt
+  }
+}
+
+# Remove reaction from recognition
+mutation RemoveReaction($recognitionId: ID!, $emoji: String!) {
+  removeReaction(recognitionId: $recognitionId, emoji: $emoji)
+}
+
+# Add comment to recognition
+mutation AddComment($recognitionId: ID!, $message: String!) {
+  addComment(recognitionId: $recognitionId, message: $message) {
+    id
+    message
+    userId
+    recognitionId
+    createdAt
+  }
+}
+
+# Delete comment
+mutation DeleteComment($id: ID!) {
+  deleteComment(id: $id)
+}
+
+# ========================================
+# 🔔 NOTIFICATION MANAGEMENT
+# ========================================
+
+# Mark notification as read
+mutation MarkNotificationAsRead($id: ID!) {
+  markNotificationAsRead(id: $id) {
+    id
+    type
+    title
+    message
+    isRead
+    userId
+    recognitionId
+    createdAt
+  }
+}
+
+# Mark all notifications as read
+mutation MarkAllNotificationsAsRead {
+  markAllNotificationsAsRead
+}
+
+# ========================================
+# 📊 BATCH OPERATIONS (Future Enhancement)
+# ========================================
+
+# Batch create recognitions (example for future implementation)
+mutation BatchCreateRecognitions($inputs: [RecognitionInput!]!) {
+  batchCreateRecognitions(inputs: $inputs) {
+    id
+    message
+    emoji
+    fromUser {
+      name
+    }
+    toUser {
+      name
+    }
+    status
+  }
+}
+
+# Batch award badges (example for future implementation)
+mutation BatchAwardBadges($awards: [BadgeAwardInput!]!) {
+  batchAwardBadges(awards: $awards) {
+    userId
+    badgeId
+    awardedAt
+    badge {
+      name
+      description
+      icon
+    }
+  }
+}
+
+# ========================================
+# 🔄 BULK OPERATIONS (Future Enhancement)
+# ========================================
+
+# Bulk update recognition status
+mutation BulkUpdateRecognitionStatus($ids: [ID!]!, $status: RecognitionStatus!) {
+  bulkUpdateRecognitionStatus(ids: $ids, status: $status) {
+    id
+    status
+    updatedAt
+  }
+}
+
+# Bulk delete recognitions (HR only)
+mutation BulkDeleteRecognitions($ids: [ID!]!) {
+  bulkDeleteRecognitions(ids: $ids)
+}
+
+# ========================================
+# 📈 ANALYTICS UPDATES (Future Enhancement)
+# ========================================
+
+# Trigger analytics refresh
+mutation RefreshAnalytics {
+  refreshAnalytics {
+    totalRecognitions
+    lastUpdated
+    processingTime
+  }
+}
+
+# Export analytics data
+mutation ExportAnalytics($format: ExportFormat!, $filters: AnalyticsFilters) {
+  exportAnalytics(format: $format, filters: $filters) {
+    downloadUrl
+    expiresAt
+    recordCount
+  }
+}
+
+# ========================================
+# 🎯 TESTING MUTATIONS
+# ========================================
+
+# Test mutation with invalid data (should fail)
+mutation TestInvalidRecognition {
+  createRecognition(input: {
+    toUserId: "999"  # Non-existent user
+    message: ""       # Empty message
+    emoji: "invalid"  # Invalid emoji
+    visibility: "INVALID"  # Invalid visibility
+  }) {
+    id
+    message
+  }
+}
+
+# Test mutation without authentication (should fail)
+mutation TestUnauthenticatedMutation {
+  createRecognition(input: {
+    toUserId: "2"
+    message: "Test without auth"
+    emoji: "🎉"
+    visibility: PUBLIC
+  }) {
+    id
+    message
+  }
+}
+
+# Test mutation with insufficient permissions (should fail)
+mutation TestInsufficientPermissions {
+  awardBadge(userId: "3", badgeId: "2") {
+    id
+    name
+  }
+}
+
+# ========================================
+# 📝 SAMPLE MUTATION VARIABLES
+# ========================================
+
+# Sample variables for testing:
+
+# Login variables:
+# {
+#   "email": "john.doe@company.com",
+#   "password": "password"
+# }
+
+# Create recognition variables:
+# {
+#   "input": {
+#     "toUserId": "2",
+#     "message": "Amazing work on the project!",
+#     "emoji": "🎉",
+#     "visibility": "PUBLIC"
+#   }
+# }
+
+# Award badge variables:
+# {
+#   "userId": "3",
+#   "badgeId": "2"
+# }
+
+# Update recognition variables:
+# {
+#   "input": {
+#     "id": "1",
+#     "message": "Updated message",
+#     "emoji": "🚀",
+#     "visibility": "PUBLIC"
+#   }
+# }
+
+# Add reaction variables:
+# {
+#   "recognitionId": "1",
+#   "emoji": "👍"
+# }
+
+# Add comment variables:
+# {
+#   "recognitionId": "1",
+#   "message": "Great job! Keep it up!"
+# } 
